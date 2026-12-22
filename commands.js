@@ -25,7 +25,13 @@ const RANDOM_ANIMAL = {
     integration_types: [0, 1],
     contexts: [0, 1, 2],
 }
+const CREATE_EVENTS = new SlashCommandBuilder()
+    .setName('create_events')
+    .setDescription('Stwórz wydarzenia')
+    .addStringOption((option) => option.setName('url').setDescription('schedule url').setRequired(true))
+    .setIntegrationTypes(0, 1)
+    .setContexts(0, 1, 2)
 
-const ALL_COMMANDS = [RANDOM_GIF, POSPRZATAJ, RANDOM_ANIMAL];
+const ALL_COMMANDS = [RANDOM_GIF, POSPRZATAJ, RANDOM_ANIMAL, CREATE_EVENTS];
 
 InstallGlobalCommands(process.env.APP_ID, ALL_COMMANDS);

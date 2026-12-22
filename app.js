@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import {Client, GatewayIntentBits, GuildScheduledEvent} from 'discord.js';
+import {Client, GatewayIntentBits, GuildScheduledEvent, GuildScheduledEventEntityMetadataOptions} from 'discord.js';
 import {kv} from '@vercel/kv';
 import {
   InteractionResponseFlags,
@@ -9,6 +9,7 @@ import {
   MessageComponentTypes,
   verifyKeyMiddleware,
 } from 'discord-interactions';
+import axios from "axios";
 
 import {getRandomAnimal, getRandomGif} from './utils.js';
 
@@ -25,6 +26,9 @@ const client = new Client({
 const livenessScheduler = schedule
 
 const guildId = '1502615700315836499';
+const testGuildId = '1404891503364411522'
+const API_URL = 'https://api.openai.com/v1/chat/completions';
+
 const ANIMAL_COOLDOWN_ENABLED = false;
 await client.login(process.env.DISCORD_TOKEN).then(r => console.log('logged in', r));
 
@@ -36,7 +40,7 @@ await client.login(process.env.DISCORD_TOKEN).then(r => console.log('logged in',
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
     // Interaction id, type and data
     const {id, type, data, member} = req.body;
-
+    const guild = await client.guilds.fetch(testGuildId);
     /**
      * Handle verification requests
      */
@@ -98,6 +102,24 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             });
         }
 
+        if (name === 'create_events') {
+            if (user.id === '485032592396124160') {
+                let url = data.options.find(opt => opt.name === 'url')?.value;
+                var response = getChatResponse("Stwórz strukturę JSON z tego obrazka (title, time (w milisekundach), endTime (time + 4 godziny)) " + url)
+                var parsed = JSON.parse(response);
+                parsed.forEach((item) => {
+                    guild.scheduledEvents.create({
+                        name : item.get('title')?.value,
+                        scheduledStartTime: new Date(item.get('time')?.value),
+                        scheduledEndTime: new Date(item.get('endTime')?.value),
+                        privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,
+                        entityType: GuildScheduledEventEntityType.External,
+                        entityMetadata: { location: 'twitch.tv/nimfei' }
+                    })
+                })
+            }
+        }
+
         // if (name === 'nextevent') {
         //     console.log('enter nextevent');
         //     const guildId = '1404891503364411522'; // replace with your server ID
@@ -134,6 +156,28 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 const livenessCheck = livenessScheduler.scheduleJob('*/5 * * * *', function(){
     console.log('I am alive');
 })
+
+async function getChatResponse(prompt, content) {
+    try {
+        const response = await axios.post(
+            API_URL,
+            {
+                model: "gpt-3.5-turbo",
+                messages: [{ role: "user", content: prompt + " " + content}],
+                max_tokens: 100,
+            },
+            {
+                headers: {
+                    'Authorization': `Bearer ${OPEN_AI_KEY}`,
+                    'Content-Type': 'application/json',
+                },
+            }
+        );
+        return response.data.choices[0].message.content;
+    } catch (error) {
+        console.error("Error calling ChatGPT API:", error.response ? error.response.data : error.message);
+    }
+}
 
 app.listen(PORT, () => {
   console.log('Listening on port', PORT);
