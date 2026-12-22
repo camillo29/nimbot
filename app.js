@@ -168,7 +168,7 @@ async function getChatResponse(prompt, content) {
             },
             {
                 headers: {
-                    'Authorization': `Bearer ${OPEN_AI_KEY}`,
+                    'Authorization': `Bearer ` + process.env.OPEN_AI_KEY,
                     'Content-Type': 'application/json',
                 },
             }
