@@ -102,26 +102,26 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             });
         }
 
-        if (name === 'create_events') {
-            if (user.id === '485032592396124160') {
-                let url = data.options.find(opt => opt.name === 'url')?.value;
-                console.log("calling gpt");
-                let response = await getChatResponse("Stwórz strukturę JSON z tego obrazka (title, time (w milisekundach), endTime (time + 4 godziny)) " + url)
-                console.log("calling gpt - end")
-                console.log("Response: " + response);
-                var parsed = JSON.parse(response);
-                parsed.forEach((item) => {
-                    guild.scheduledEvents.create({
-                        name : item.get('title')?.value,
-                        scheduledStartTime: new Date(item.get('time')?.value),
-                        scheduledEndTime: new Date(item.get('endTime')?.value),
-                        privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,
-                        entityType: GuildScheduledEventEntityType.External,
-                        entityMetadata: { location: 'twitch.tv/nimfei' }
-                    })
-                })
-            }
-        }
+        // if (name === 'create_events') {
+        //     if (user.id === '485032592396124160') {
+        //         let url = data.options.find(opt => opt.name === 'url')?.value;
+        //         console.log("calling gpt");
+        //         let response = await getChatResponse("Stwórz strukturę JSON z tego obrazka (title, time (w milisekundach), endTime (time + 4 godziny)) " + url)
+        //         console.log("calling gpt - end")
+        //         console.log("Response: " + response);
+        //         var parsed = JSON.parse(response);
+        //         parsed.forEach((item) => {
+        //             guild.scheduledEvents.create({
+        //                 name : item.get('title')?.value,
+        //                 scheduledStartTime: new Date(item.get('time')?.value),
+        //                 scheduledEndTime: new Date(item.get('endTime')?.value),
+        //                 privacyLevel: GuildScheduledEventPrivacyLevel.GuildOnly,
+        //                 entityType: GuildScheduledEventEntityType.External,
+        //                 entityMetadata: { location: 'twitch.tv/nimfei' }
+        //             })
+        //         })
+        //     }
+        // }
 
         // if (name === 'nextevent') {
         //     console.log('enter nextevent');
