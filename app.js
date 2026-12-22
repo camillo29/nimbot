@@ -163,7 +163,7 @@ async function getChatResponse(prompt, content) {
         const response = await axios.post(
             API_URL,
             {
-                model: "gpt-3.5-turbo",
+                model: "gpt-4o-mini",
                 messages: [{ role: "user", content: prompt + " " + content}],
                 max_tokens: 100,
             },
