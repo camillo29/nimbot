@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import {Client, GatewayIntentBits, GuildScheduledEvent, GuildScheduledEventEntityMetadataOptions} from 'discord.js';
+import {Client, GatewayIntentBits, GuildScheduledEvent} from 'discord.js';
 import {kv} from '@vercel/kv';
 import {
   InteractionResponseFlags,
