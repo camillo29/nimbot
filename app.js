@@ -106,7 +106,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             if (user.id === '485032592396124160') {
                 let url = data.options.find(opt => opt.name === 'url')?.value;
                 var response = getChatResponse("Stwórz strukturę JSON z tego obrazka (title, time (w milisekundach), endTime (time + 4 godziny)) " + url)
-                console.log(response);
+                console.log("Response: " + response);
                 var parsed = JSON.parse(response);
                 parsed.forEach((item) => {
                     guild.scheduledEvents.create({
